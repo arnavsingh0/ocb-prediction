@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocb-prediction"
+version = "1.0.0"
+description = "Machine learning prediction of the magnetospheric open-closed boundary location from solar wind drivers."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Arnav Singh"},
+]
+dependencies = [
+    "numpy>=1.24,<2",
+    "pandas>=2.0,<3",
+    "scikit-learn>=1.3,<2",
+    "xgboost>=2.0,<3",
+    "shap>=0.44",
+    "matplotlib>=3.7,<4",
+    "seaborn>=0.12,<1",
+    "scipy>=1.10,<2",
+    "omegaconf>=2.3",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "tensorflow>=2.14",
+    "torch>=2.1",
+]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.4",
+    "black>=24.0",
+    "isort>=5.12",
+    "pre-commit>=3.5",
+]
+
+[project.scripts]
+ocb-preprocess = "scripts.preprocess:main"
+ocb-train = "scripts.train:main"
+ocb-evaluate = "scripts.evaluate:main"
+ocb-lag-study = "scripts.lag_study:main"
+ocb-compile = "scripts.compile_results:main"
+
+[tool.setuptools.packages.find]
+include = ["ocb*", "scripts*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ocb"]
+
+[tool.black]
+line-length = 120
+target-version = ["py310"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+known_first_party = ["ocb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

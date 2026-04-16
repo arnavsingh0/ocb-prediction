@@ -1,0 +1,30 @@
+# OCB Prediction — Default experiment configuration
+# Override any value from CLI: python -m scripts.train --config configs/default.yaml
+
+random_seed: 42
+
+split_config:
+  train_start: "1983-01-01"
+  train_end: "2004-12-31 23:59:59"
+  val_start: "2005-01-01"
+  val_end: "2007-12-31 23:59:59"
+  test_start: "2008-01-01"
+  test_end: "2012-12-31 23:59:59"
+  gap_hours: 1
+  cv_splits: 5
+
+data_processing:
+  propagation_lag_minutes: 30  # causal solar wind → magnetosphere delay
+  lag_minutes: [5, 10, 15, 20, 25, 30, 45, 60, 90, 120]
+  lag_features:
+    - Newell_Coupling
+    - 5-M_AE_nT
+    - SYM/H_INDEX_nT
+    - BZ__GSM_nT
+    - FLOW_PRESSURE_nPa
+
+lag_study:
+  lag_minutes: [0, 15, 30, 45, 60, 90, 120]
+
+bootstrap:
+  n_resamples: 1000
