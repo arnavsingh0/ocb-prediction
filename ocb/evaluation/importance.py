@@ -18,7 +18,14 @@ except Exception:
 def compute_mdi_importance(model, feature_columns: List[str]) -> Dict[str, float]:
     """Mean Decrease in Impurity (Gini importance) from tree-based models."""
     importances = model.feature_importances_
-    return {feat: float(importances[i]) for i, feat in enumerate(feature_columns)}
+    if len(importances) != len(feature_columns):
+        logger.warning(
+            "MDI importance length mismatch: %d importances vs %d feature columns; "
+            "truncating to the shorter length.",
+            len(importances), len(feature_columns),
+        )
+    n = min(len(importances), len(feature_columns))
+    return {feature_columns[i]: float(importances[i]) for i in range(n)}
 
 
 def compute_permutation_importance(
@@ -62,4 +69,5 @@ def compute_shap_values(
     elif getattr(sv, "shape", None) is not None and len(sv.shape) == 3:
         sv = sv[:, :, 1]
     mean_abs = np.abs(sv).mean(axis=0)
-    return {feat: float(mean_abs[i]) for i, feat in enumerate(feature_columns)}
+    n = min(len(mean_abs), len(feature_columns))
+    return {feature_columns[i]: float(mean_abs[i]) for i in range(n)}

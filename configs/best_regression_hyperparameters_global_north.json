@@ -1,0 +1,25 @@
+{
+  "global_north": {
+    "Ridge": {
+      "alpha": 10.0
+    },
+    "Lasso": {
+      "alpha": 0.01
+    },
+    "RandomForest": {
+      "n_estimators": 200,
+      "min_samples_leaf": 3,
+      "max_depth": 10
+    },
+    "XGBoost": {
+      "n_estimators": 200,
+      "max_depth": 4,
+      "learning_rate": 0.05
+    },
+    "MonotoneXGB": {
+      "n_estimators": 200,
+      "max_depth": 4,
+      "learning_rate": 0.05
+    }
+  }
+}

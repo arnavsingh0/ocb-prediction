@@ -1,0 +1,74 @@
+{
+  "_comment": "Provenance & licensing for every curated asset shipped with defense.pptx. All assets are public-domain or PD-equivalent so they can be reused freely in this academic context.",
+  "assets": [
+    {
+      "file": "aurora_iss.jpg",
+      "title": "Aurora Australis from the International Space Station",
+      "nasa_id": "ISS023-E-58455",
+      "date": "2010-05-29",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Aurora_Australis_From_ISS_edit1.JPG",
+      "credit": "NASA / ISS Earth Observations / Johnson Space Center",
+      "license": "Public domain (NASA-created work, no copyright)",
+      "intended_use": "Cold-open hero image (S1) + back-of-deck conclusion echo (S30)"
+    },
+    {
+      "file": "aurora_iss_2012.jpg",
+      "title": "Aurora Australis from ISS, July 2012",
+      "nasa_id": "ISS032-E-007896",
+      "date": "2012-07-15",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Aurora_australis_ISS_20120715.jpg",
+      "credit": "NASA / Joe Acaba / Johnson Space Center",
+      "license": "Public domain (NASA)",
+      "intended_use": "Section-break hero photo if needed"
+    },
+    {
+      "file": "aurora_iss_65.jpg",
+      "title": "ISS-65 Aurora Australis above the southern Indian Ocean",
+      "nasa_id": "ISS065-E-214198",
+      "source_url": "https://commons.wikimedia.org/wiki/File:ISS-65_Aurora_australis_above_the_southern_Indian_Ocean_(1).jpg",
+      "credit": "NASA / Johnson Space Center",
+      "license": "Public domain (NASA)",
+      "intended_use": "Alternate aurora hero"
+    },
+    {
+      "file": "birkeland_terrella.jpg",
+      "title": "Kristian Birkeland's terrella apparatus, ~1900-1910",
+      "source_url": "https://commons.wikimedia.org/wiki/File:NTM_astrophysic_glass_chamber_1900_chr_birkeland_terrella_IMG_0894.JPG",
+      "credit": "Norsk Teknisk Museum (Norwegian Technical Museum)",
+      "license": "CC-BY-SA-4.0",
+      "intended_use": "Reserve slide R-historical and Sotirelis_Newell physics-history aside"
+    },
+    {
+      "file": "birkeland_anode.jpg",
+      "title": "Auroral-like Birkeland currents on a magnetised anode globe, 1903",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Birkeland-anode-globe-fig259.jpg",
+      "credit": "Kristian Birkeland, 'The Norwegian Aurora Polaris Expedition 1902-1903'",
+      "license": "Public domain (pre-1928)",
+      "intended_use": "Historical epigraph card / S3 magnetosphere counterpoint"
+    },
+    {
+      "file": "transmission_lines.jpg",
+      "title": "High-voltage transmission pylons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Anker_power_lines.JPG",
+      "credit": "Wikimedia user Rondol",
+      "license": "Public domain (author release)",
+      "intended_use": "S2 stakes slide — GIC risk to power grids"
+    },
+    {
+      "file": "nasa_svs_magnetosphere.png",
+      "title": "Computer model of Earth's magnetosphere",
+      "source_url": "https://svs.gsfc.nasa.gov/2387",
+      "credit": "NASA / GSFC Scientific Visualization Studio (Tom Bridgman, Horace Mitchell, Eric Sokolowsky)",
+      "license": "Public domain (NASA)",
+      "intended_use": "Optional alternate magnetosphere visual"
+    },
+    {
+      "file": "nasa_svs_magneto_tour.png",
+      "title": "Earth's magnetosphere with magnetic field lines",
+      "source_url": "https://svs.gsfc.nasa.gov/2676/",
+      "credit": "NASA / GSFC SVS (Tom Bridgman, additional assistance Art Poland NASA/GSFC, Nicola Fox JHU/APL)",
+      "license": "Public domain (NASA)",
+      "intended_use": "Optional alternate magnetosphere visual"
+    }
+  ]
+}

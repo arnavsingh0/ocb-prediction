@@ -64,3 +64,48 @@ def bootstrap_metric_ci(
         return {"mean": float("nan"), "ci_lower": float("nan"), "ci_upper": float("nan")}
     arr = np.asarray(values, dtype=float)
     return {"mean": float(arr.mean()), "ci_lower": float(np.percentile(arr, 2.5)), "ci_upper": float(np.percentile(arr, 97.5))}
+
+
+def block_bootstrap_metric_ci(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    metric_fn: Callable[..., float],
+    probabilities: Optional[np.ndarray] = None,
+    n_bootstrap: int = 1000,
+    block_size: int = 96,
+    random_state: int = 42,
+) -> Dict[str, float]:
+    """Stationary block bootstrap appropriate for time-series residuals.
+
+    The OCB pipeline samples at 15-minute cadence, so a ``block_size`` of 96
+    covers one day — long enough to retain within-storm correlation while
+    still giving many independent blocks across the 5-year test window.
+    """
+    y_true = np.asarray(y_true)
+    y_pred = np.asarray(y_pred)
+    n = len(y_true)
+    if n == 0:
+        return {"mean": float("nan"), "ci_lower": float("nan"), "ci_upper": float("nan")}
+    rng = np.random.default_rng(random_state)
+    starts = np.arange(0, max(1, n - block_size + 1))
+    blocks_needed = int(np.ceil(n / max(1, block_size)))
+    values: List[float] = []
+    for _ in range(n_bootstrap):
+        picks = rng.choice(starts, size=blocks_needed, replace=True)
+        idx_chunks = [np.arange(p, min(p + block_size, n)) for p in picks]
+        idx = np.concatenate(idx_chunks)[:n]
+        try:
+            if probabilities is not None:
+                values.append(float(metric_fn(y_true[idx], y_pred[idx], probabilities[idx])))
+            else:
+                values.append(float(metric_fn(y_true[idx], y_pred[idx])))
+        except (ValueError, TypeError):
+            continue
+    if not values:
+        return {"mean": float("nan"), "ci_lower": float("nan"), "ci_upper": float("nan")}
+    arr = np.asarray(values, dtype=float)
+    return {
+        "mean": float(arr.mean()),
+        "ci_lower": float(np.percentile(arr, 2.5)),
+        "ci_upper": float(np.percentile(arr, 97.5)),
+    }

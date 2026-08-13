@@ -23,6 +23,33 @@ REGRESSION_TARGET = "ocb_mlat"
 SPATIAL_COLUMN = "ocb_mlt"
 TIME_COLUMN = "datetime"
 
+# Columns never treated as model features. *All* co-temporal auroral / OCB
+# boundary observations from the same orbital pass leak the target:
+#
+#   * ``b1_``..``b6_`` (with sub-variants b2e, b2i, b3a, b3b) — SSUSI nightside
+#     auroral boundaries used by Longden et al.
+#   * ``EQB_``         — equatorward auroral boundary (dayside / global IMAGE FUV).
+#   * ``SUB_``         — subauroral boundary (dayside / global).
+#
+# All comparisons are case-insensitive so column names like ``EQB_mlat`` and
+# ``eqb_mlat`` are both caught. Variant studies (AR-OCB, b2i-prior) opt the
+# specific source columns back in via *lagged* copies — see
+# ``ocb/models/variants.py``.
+AUX_BOUNDARY_PREFIXES: Tuple[str, ...] = (
+    "b1_",
+    "b2_",
+    "b2e_",
+    "b2i_",
+    "b3_",
+    "b3a_",
+    "b3b_",
+    "b4_",
+    "b5_",
+    "b6_",
+    "eqb_",
+    "sub_",
+)
+
 NON_FEATURE_COLUMNS = {
     TIME_COLUMN,
     REGRESSION_TARGET,
@@ -32,6 +59,12 @@ NON_FEATURE_COLUMNS = {
     "qc",
     "Target",
     "year",
+    "driver_datetime",
+    "omni_datetime",
+    "EPOCH_TIME_yyyy-mm-ddThh:mm:ss.sssZ",
+    "is_northern_hemisphere",
+    "requested_propagation_lag_minutes",
+    "timing_residual_minutes",
 }
 
 
@@ -44,14 +77,35 @@ class PreparedFeatures:
     x_test: np.ndarray
 
 
+def is_aux_boundary_column(name: str) -> bool:
+    """True if ``name`` is a co-temporal auroral / OCB boundary observation.
+
+    These leak the OCB target and so are excluded from the default feature set.
+    Matching is case-insensitive so ``EQB_mlat`` and ``eqb_mlat`` are both
+    caught. Variants (``ocb.models.variants``) re-introduce specific lagged
+    copies on purpose for ablation studies.
+    """
+
+    lname = name.lower()
+    return any(lname.startswith(prefix) for prefix in AUX_BOUNDARY_PREFIXES)
+
+
 def get_numeric_feature_columns(
     df: pd.DataFrame,
     extra_exclude: Optional[Iterable[str]] = None,
+    include_aux_boundaries: bool = False,
 ) -> List[str]:
     exclude = set(NON_FEATURE_COLUMNS)
     if extra_exclude:
         exclude.update(extra_exclude)
-    return [c for c in df.columns if c not in exclude and pd.api.types.is_numeric_dtype(df[c])]
+    columns: List[str] = []
+    for c in df.columns:
+        if c in exclude or not pd.api.types.is_numeric_dtype(df[c]):
+            continue
+        if not include_aux_boundaries and is_aux_boundary_column(c):
+            continue
+        columns.append(c)
+    return columns
 
 
 def absolute_target(series: pd.Series) -> np.ndarray:

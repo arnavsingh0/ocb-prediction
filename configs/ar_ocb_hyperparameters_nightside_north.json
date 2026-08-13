@@ -1,0 +1,58 @@
+{
+  "nightside_north": {
+    "SW": {
+      "Ridge": {
+        "alpha": 1.0
+      },
+      "Lasso": {
+        "alpha": 0.1
+      },
+      "RandomForest": {
+        "n_estimators": 100,
+        "min_samples_leaf": 5,
+        "max_depth": 15
+      },
+      "XGBoost": {
+        "n_estimators": 150,
+        "max_depth": 5,
+        "learning_rate": 0.1
+      }
+    },
+    "AUX": {
+      "Ridge": {
+        "alpha": 1.0
+      },
+      "Lasso": {
+        "alpha": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 100,
+        "min_samples_leaf": 5,
+        "max_depth": 15
+      },
+      "XGBoost": {
+        "n_estimators": 150,
+        "max_depth": 5,
+        "learning_rate": 0.1
+      }
+    },
+    "SW+AUX": {
+      "Ridge": {
+        "alpha": 1.0
+      },
+      "Lasso": {
+        "alpha": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 100,
+        "min_samples_leaf": 5,
+        "max_depth": 15
+      },
+      "XGBoost": {
+        "n_estimators": 150,
+        "max_depth": 5,
+        "learning_rate": 0.1
+      }
+    }
+  }
+}

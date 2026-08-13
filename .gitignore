@@ -11,7 +11,7 @@ __pycache__/
 *$py.class
 *.egg-info/
 dist/
-build/
+/build/
 .eggs/
 
 # IDE
@@ -38,3 +38,8 @@ Thumbs.db
 *.keras
 *.pt
 *.pth
+
+# Local run artifacts
+archive/
+archive_legacy/
+slurm_logs/

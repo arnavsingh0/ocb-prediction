@@ -1,13 +1,14 @@
 #!/bin/bash
+# CPU-heavy (SHAP, permutation importance, RF n_jobs=-1); README ~30+20 min + compile.
 #SBATCH --job-name=ocb-evaluate
 #SBATCH --output=slurm_logs/evaluate_%j.out
 #SBATCH --error=slurm_logs/evaluate_%j.err
 #SBATCH --partition=standard
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=16
-#SBATCH --mem=64G
-#SBATCH --time=04:00:00
+#SBATCH --cpus-per-task=12
+#SBATCH --mem=48G
+#SBATCH --time=06:00:00
 
 set -euo pipefail
 mkdir -p slurm_logs

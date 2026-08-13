@@ -1,4 +1,4 @@
-.PHONY: install data train evaluate lag compile all clean help
+.PHONY: install data preprocess-stats train train-fast train-ar train-b2i train-quantile plots plots-extra plots-all plots-piml evaluate lag compile all clean help
 
 PYTHON ?= python
 CONFIG ?= configs/default.yaml
@@ -30,7 +30,46 @@ lag:  ## Run lag sensitivity study
 compile:  ## Compile all results into paper tables
 	$(PYTHON) -m scripts.compile_results
 
-all: data train evaluate lag compile  ## Run full pipeline end-to-end
+train-fast:  ## Run fast (Ridge/Lasso/RF/XGB) training with configs/fast.yaml
+	@for ds in dayside_north dayside_south nightside_north nightside_south global_north global_south; do \
+		$(PYTHON) -m scripts.train --dataset $$ds --task both --only fast --config configs/fast.yaml; \
+	done
+
+train-ar:  ## Run AR-OCB autoregressive variant
+	@for ds in dayside_north dayside_south nightside_north nightside_south global_north global_south; do \
+		$(PYTHON) -m scripts.train_ar_ocb --dataset $$ds --config configs/fast.yaml; \
+	done
+
+train-b2i:  ## Run b2i-prior variant
+	@for ds in dayside_north dayside_south nightside_north nightside_south global_north global_south; do \
+		$(PYTHON) -m scripts.train_b2i_model --dataset $$ds --config configs/fast.yaml; \
+	done
+
+train-quantile:  ## Run quantile-regression variant (p10/p50/p90)
+	@for ds in dayside_north dayside_south nightside_north nightside_south global_north global_south; do \
+		$(PYTHON) -m scripts.train_quantile --dataset $$ds --config configs/fast.yaml; \
+	done
+
+preprocess-stats:  ## Print the human-readable preprocessing stats markdown
+	@cat data/processed/preprocessing_stats.md 2>/dev/null || echo "Run 'make data' first."
+
+plots:  ## Build thesis figures (requires merged result tables)
+	$(PYTHON) -m scripts.compile_results
+	$(PYTHON) -m scripts.make_plots --config $(CONFIG)
+
+plots-extra:  ## Build headline thesis-only diagnostic figures (sector RMSE bar, SHAP panels)
+	$(PYTHON) -m scripts.plot_sector_rmse_bar
+	$(PYTHON) -m scripts.plot_feature_importance
+
+plots-piml:  ## Build physics-informed diagnostic figures (polar obs-vs-model, OCB-vs-activity, smoothness, PIML ablation)
+	$(PYTHON) -m scripts.plot_polar_obs_vs_models || true
+	$(PYTHON) -m scripts.plot_mlat_vs_activity || true
+	$(PYTHON) -m scripts.plot_smoothness_diagnostic || true
+	$(PYTHON) -m scripts.plot_piml_ablation || true
+
+plots-all: plots plots-extra plots-piml  ## Build every thesis figure end-to-end
+
+all: data train evaluate lag compile plots-all  ## Run full pipeline end-to-end
 
 clean:  ## Remove all generated outputs
 	rm -rf outputs/models/* outputs/results/* outputs/figures/*

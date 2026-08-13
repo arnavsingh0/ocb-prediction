@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OCB Prediction · Offline Ops View</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg-deep:    #0a1628;
+      --bg-panel:   #0f2138;
+      --bg-input:   #152a45;
+      --border:     #2a4a6e;
+      --border-lit: #3d6a9a;
+      --text:       #e8eef4;
+      --text-dim:   #8aa4be;
+      --text-label: #6b8fad;
+      --accent:     #4db8ff;
+      --accent-dim: #2a7ab8;
+      --warn:       #e8b84a;
+      --font-ui:    system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --font-mono:  "JetBrains Mono", "Consolas", "Menlo", monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 13px;
+    }
+    .app { display: flex; flex-direction: column; min-height: 100vh; }
+    .ops-bar {
+      display: flex; align-items: center; gap: 1.5rem;
+      padding: 0.55rem 1.25rem;
+      background: linear-gradient(180deg, #122840 0%, #0d1f35 100%);
+      border-bottom: 1px solid var(--border-lit);
+    }
+    .ops-bar .product-id {
+      font-weight: 600; font-size: 0.95rem; letter-spacing: 0.06em;
+    }
+    .ops-bar .product-id span { color: var(--accent); font-weight: 400; }
+    .ops-bar .meta {
+      font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim);
+    }
+    .ops-bar .meta b { color: var(--text-label); font-weight: 500; }
+    .ops-bar .spacer { flex: 1; }
+    .status-led {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .status-led::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--warn); box-shadow: 0 0 6px var(--warn);
+    }
+    .workspace {
+      display: grid; grid-template-columns: 340px 1fr; flex: 1;
+    }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+    .panel { border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    .panel:last-child { border-right: none; }
+    .panel-head {
+      padding: 0.5rem 1rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.68rem; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--text-label);
+    }
+    .panel-body { padding: 0.85rem 1rem 1rem; flex: 1; }
+    .control-block { margin-bottom: 0.75rem; }
+    .control-block .label {
+      font-size: 0.65rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text-label); margin-bottom: 0.4rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .ops-btn {
+      cursor: pointer; font-family: var(--font-mono); font-size: 0.68rem;
+      padding: 0.35rem 0.65rem; border: 1px solid var(--border);
+      background: var(--bg-input); color: var(--text-dim); border-radius: 2px;
+    }
+    .ops-btn:hover { border-color: var(--border-lit); color: var(--text); }
+    .ops-btn.active {
+      background: var(--accent-dim); border-color: var(--accent); color: var(--text);
+    }
+    .driver-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    .driver-table th {
+      text-align: left; font-size: 0.65rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-label); padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .driver-table td {
+      padding: 0.4rem 0; font-family: var(--font-mono); font-size: 0.78rem;
+      border-bottom: 1px solid rgba(42, 74, 110, 0.35);
+    }
+    .driver-table .param { color: var(--accent); width: 4rem; }
+    .driver-table .bar-cell { width: 55%; }
+    .bar-track {
+      height: 4px; background: var(--border); border-radius: 1px; position: relative;
+    }
+    .bar-track i {
+      position: absolute; top: -4px; width: 10px; height: 10px;
+      background: var(--accent); border-radius: 1px;
+    }
+    .driver-table .readout { text-align: right; color: var(--text); }
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem; margin-top: 0.75rem;
+    }
+    .metric {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 2px; padding: 0.45rem 0.55rem;
+    }
+    .metric.primary { border-color: var(--accent-dim); background: rgba(77,184,255,0.08); }
+    .metric .m-label {
+      font-size: 0.6rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-label);
+    }
+    .metric .m-value {
+      font-family: var(--font-mono); font-size: 1.15rem; margin-top: 0.15rem;
+    }
+    .metric.primary .m-value { font-size: 1.35rem; color: var(--accent); }
+    .polar-frame {
+      min-height: 420px; display: flex; align-items: center; justify-content: center;
+      background: #060d18; border: 1px solid var(--border); border-radius: 2px;
+    }
+    .polar-frame img { max-width: 100%; max-height: min(72vh, 640px); }
+    .viewport-caption {
+      margin-top: 0.65rem; font-family: var(--font-mono); font-size: 0.68rem;
+      color: var(--text-dim); text-align: center;
+    }
+    .viewport-caption b { color: var(--text-label); }
+    .telemetry {
+      padding: 0.45rem 1.25rem; background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim);
+    }
+    .telemetry b { color: var(--text-label); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="ops-bar">
+      <div class="product-id">OCB PREDICTION <span>· OFFLINE OPS VIEW</span></div>
+      <div class="meta"><span><b>MODE</b> pre-rendered cache (no Python server)</span></div>
+      <div class="spacer"></div>
+      <div class="status-led">OFFLINE CACHE</div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel">
+        <div class="panel-head">Input conditions · preset drivers</div>
+        <div class="panel-body">
+          <div class="control-block">
+            <div class="label">Scenario preset</div>
+            <div class="btn-row">
+              <button type="button" class="ops-btn" data-preset="quiet">QUIET</button>
+              <button type="button" class="ops-btn active" data-preset="moderate">MODERATE</button>
+              <button type="button" class="ops-btn" data-preset="strong">STRONG STORM</button>
+            </div>
+          </div>
+          <div class="control-block">
+            <div class="label">Hemisphere sector</div>
+            <div class="btn-row">
+              <button type="button" class="ops-btn active" data-sector="dayside_north">DAYSIDE N</button>
+              <button type="button" class="ops-btn" data-sector="nightside_north">NIGHTSIDE N</button>
+              <button type="button" class="ops-btn" data-sector="dayside_south">DAYSIDE S</button>
+            </div>
+          </div>
+
+          <table class="driver-table">
+            <thead><tr><th>Param</th><th class="bar-cell">Level</th><th>Readout</th></tr></thead>
+            <tbody id="drivers"></tbody>
+          </table>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="m-label">p10 · poleward</div>
+              <div class="m-value" id="r_p10">—</div>
+            </div>
+            <div class="metric primary">
+              <div class="m-label">p50 · MLat</div>
+              <div class="m-value" id="r_p50">—</div>
+            </div>
+            <div class="metric">
+              <div class="m-label">p90 · equatorward</div>
+              <div class="m-value" id="r_p90">—</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <div class="panel-head">Product output · calibrated OCB ring</div>
+        <div class="panel-body">
+          <div class="polar-frame">
+            <img id="polar" alt="Calibrated OCB polar ring">
+          </div>
+          <div class="viewport-caption">
+            <span><b>ε</b> <span id="r_eps">—</span></span>
+            · <span><b>SOURCE</b> cached PNG · build_offline_cache.py</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="telemetry">
+      <span><b>NOTE</b> Open the Flask app for live sliders: <code>python app.py</code> in <code>defense/demo</code></span>
+    </footer>
+  </div>
+
+  <script>
+    const DRIVER_RANGES = {
+      Bz:   { min: -25, max: +15, unit: "nT" },
+      By:   { min: -15, max: +15, unit: "nT" },
+      Vsw:  { min: 280, max: 900, unit: "km/s" },
+      AE:   { min: 0,   max: 2000, unit: "nT" },
+      SymH: { min: -300, max: 50, unit: "nT" },
+      MLT:  { min: 0,   max: 24,  unit: "h" },
+    };
+
+    let DATA = null;
+    let preset = "moderate";
+    let sector = "dayside_north";
+
+    async function load() {
+      try {
+        const r = await fetch("cache/predictions.json");
+        DATA = await r.json();
+        render();
+      } catch (e) {
+        document.getElementById("polar").alt =
+          "offline cache missing — run build_offline_cache.py";
+      }
+    }
+
+    function render() {
+      const key = `${sector}__${preset}`;
+      const j = DATA && DATA[key];
+      if (!j) return;
+
+      const dl = document.getElementById("drivers");
+      dl.innerHTML = "";
+      for (const [name, value] of Object.entries(j.drivers)) {
+        const cfg = DRIVER_RANGES[name];
+        const pct = ((value - cfg.min) / (cfg.max - cfg.min)) * 100;
+        const dec = name === "MLT" ? 2 : (name === "Bz" || name === "By" ? 1 : 0);
+        dl.insertAdjacentHTML("beforeend",
+          `<tr>
+             <td class="param">${name}</td>
+             <td class="bar-cell"><div class="bar-track"><i style="left:${pct}%"></i></div></td>
+             <td class="readout">${value.toFixed(dec)} ${cfg.unit}</td>
+           </tr>`);
+      }
+
+      document.getElementById("r_p10").textContent = j.p10.toFixed(2) + "°";
+      document.getElementById("r_p50").textContent = j.p50.toFixed(2) + "°";
+      document.getElementById("r_p90").textContent = j.p90.toFixed(2) + "°";
+      document.getElementById("r_eps").textContent = j.epsilon.toFixed(2) + "°";
+      document.getElementById("polar").src = `cache/${key}.png?_=${Date.now()}`;
+    }
+
+    document.querySelectorAll(".ops-btn[data-preset]").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".ops-btn[data-preset]").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        preset = b.dataset.preset;
+        render();
+      });
+    });
+    document.querySelectorAll(".ops-btn[data-sector]").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".ops-btn[data-sector]").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        sector = b.dataset.sector;
+        render();
+      });
+    });
+
+    load();
+  </script>
+</body>
+</html>

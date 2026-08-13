@@ -23,8 +23,99 @@ data_processing:
     - BZ__GSM_nT
     - FLOW_PRESSURE_nPa
 
+# Boundary-aware preprocessing knobs.
+# 40 deg cut excludes very low-latitude crossings that are physically unlikely
+# to represent the open/closed boundary and dominate the OCB residuals.
+preprocessing:
+  min_abs_mlat: 40
+  max_abs_mlat: 90
+
+# Hyperparameter search grids. Keep small to bound wall-clock time per dataset.
+search:
+  ridge_alphas: [0.001, 0.01, 0.1, 1.0, 10.0]
+  lasso_alphas: [0.001, 0.01, 0.1, 1.0, 10.0]
+  logreg_C: [0.01, 0.1, 1.0, 10.0]
+  rf_n_estimators: [100, 200]
+  rf_max_depth: [10, 20]
+  rf_min_samples_leaf: [3, 5]
+  dt_max_depth: [8, 12, 16]
+  xgb_n_estimators: [100, 200]
+  xgb_learning_rate: [0.05, 0.1]
+  xgb_max_depth: [4, 6]
+  xgb_n_iter: 4
+
+# Neural-network toggles. Disabling the Keras Huber MLP on CPU-only nodes avoids
+# a ~20-minute wasted run per dataset.
+training:
+  enable_search_models: true
+  enable_mlp_scikit: true
+  enable_keras_huber: true
+  keras_huber_allow_cpu: false
+  keras_huber_epochs: 100
+  keras_huber_batch_size: 1024
+  mlp_scikit_max_iter: 2000
+
+# Bootstrap is applied only to Persistence, Climatology, and the best ML model
+# per (sector, task) to cap cost.
+bootstrap:
+  enabled: true
+  n_resamples: 1000
+
+# Space-weather activity buckets used for storm-overlay plots.
+activity:
+  storm_buckets:
+    quiet: [0, 20]
+    moderate: [20, 50]
+    strong: [50, 10000]
+
+# AR-OCB and b2i-prior model variants.
+ar_ocb:
+  lag_minutes: [5, 15, 30, 60, 120]
+  gap_minutes: 60
+  min_samples_per_sector: 500
+
+b2i_prior:
+  lag_minutes: [5, 15, 30, 60, 120]
+  gap_minutes: 60
+
+# Physics-informed XGBoost: hemisphere-specific sign constraints on the
+# principal magnetospheric drivers. A value of +1 forces a monotonically
+# non-decreasing relationship with ``ocb_mlat``, -1 forces non-increasing,
+# 0 imposes no constraint. Lagged and running-mean variants inherit the
+# sign of their parent feature (prefix match). When populated, the model
+# registry emits a ``MonotoneXGB`` spec alongside vanilla ``XGBoost``.
+# Target is signed ``ocb_mlat`` in degrees; northern-hemisphere storms
+# drive MLat equatorward (-), southern-hemisphere storms drive MLat toward
+# zero from negative values (+).
+xgboost:
+  # device is driven by the --gpu CLI flag (registry sets tree_method=hist
+  # + device=cuda when a GPU is allocated).
+  monotone_constraints:
+    north:
+      Newell_Coupling: -1
+      5-M_AE_nT: -1
+      BZ__GSM_nT: 1
+      SYM/H_INDEX_nT: 1
+    south:
+      Newell_Coupling: 1
+      5-M_AE_nT: 1
+      BZ__GSM_nT: -1
+      SYM/H_INDEX_nT: -1
+
+# Quantile-regression model (used by the continuous polar plot's density ring).
+quantile:
+  quantiles: [0.1, 0.5, 0.9]
+  n_estimators: 250
+  max_depth: 6
+  learning_rate: 0.08
+
+# Continuous polar OCB plot — global-sweep / stitched / quantile comparison.
+polar_plot:
+  mlt_step_hours: 0.25
+  geographic_uts: ["ut_average"]    # use "HH:MM" entries for snapshots, "ut_average" for daily mean
+  geographic_approaches: [global, stitched]
+  reference_mlat: 73.0
+  storm_severities: [quiet, moderate, strong]
+
 lag_study:
   lag_minutes: [0, 15, 30, 45, 60, 90, 120]
-
-bootstrap:
-  n_resamples: 1000

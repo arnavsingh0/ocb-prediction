@@ -37,6 +37,15 @@ def run_importance(base_dir: Path) -> None:
         bundle = load_dataset_bundle(base_dir, dataset_name)
         feature_columns = get_numeric_feature_columns(bundle.full_df)
         prepared = prepare_feature_matrices(bundle.train_df, bundle.val_df, bundle.test_df, feature_columns)
+        # SimpleImputer silently drops all-NaN columns (e.g. b5_* on some sectors),
+        # so x_test/model.feature_importances_ have fewer columns than the original
+        # feature_columns. Align by inspecting statistics_ which is NaN for dropped cols.
+        try:
+            stats = prepared.transformer.named_steps["imputer"].statistics_
+            kept_mask = ~np.isnan(stats)
+            feature_columns = [c for c, keep in zip(feature_columns, kept_mask) if keep]
+        except Exception:  # noqa: BLE001
+            logger.debug("Could not introspect imputer; assuming all features kept.")
         _, _, test_targets, _ = build_classification_targets(bundle.train_df, bundle.val_df, bundle.test_df)
         y_test = test_targets["binary"]
         with open(model_path, "rb") as f:

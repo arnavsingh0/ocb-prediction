@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.tmp.pptx
+
+# rebuildable artifacts
+assets/generated/*.png
+assets/cinema_clips/
+previews/
+demo/reveal/cache/*.png
+demo/reveal/cache/*.json
+polls/samples.json
+

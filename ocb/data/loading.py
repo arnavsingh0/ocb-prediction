@@ -1,4 +1,20 @@
-"""Data loading utilities for OMNI solar wind and OCB observation files."""
+"""Data loading utilities for OMNI solar wind and OCB observation files.
+
+SSUSI/IMAGE-FUV nightside files pack up to seven auroral boundary crossings per
+pass. We adopt the conventional index->name mapping used in DMSP SSUSI
+processing (e.g., Sotirelis & Newell):
+
+    1 -> b1    poleward boundary of diffuse aurora (equatorward edge of oval)
+    2 -> b2e   equatorward edge of the bright (structured) oval
+    3 -> b2i   ion-derived equatorward boundary of the oval (frequently used)
+    4 -> b3a   first poleward peak
+    5 -> b3b   second poleward peak
+    6 -> b5    poleward edge of structured emission
+    7 -> b6    poleward boundary (open/closed boundary, OCB)
+
+We keep b6 as the OCB target and expose b1..b5/b2i as auxiliary wide columns
+(e.g. b2i_mag_lat) so downstream modelling can use them as predictors.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +23,7 @@ import logging
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Sequence
+from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 import pandas as pd
@@ -18,6 +34,10 @@ from sklearn.preprocessing import StandardScaler
 from ocb import DATASET_NAMES, TIME_COLUMN, PreparedFeatures
 
 logger = logging.getLogger(__name__)
+
+
+SSUSI_BOUNDARY_NAMES: List[str] = ["b1", "b2e", "b2i", "b3a", "b3b", "b5", "b6"]
+OCB_BOUNDARY_NAME: str = "b6"
 
 
 def ensure_datetime(df: pd.DataFrame, time_col: str = TIME_COLUMN) -> pd.DataFrame:
@@ -97,72 +117,188 @@ def load_omni_data(filepath: str | os.PathLike[str]) -> pd.DataFrame:
     return df
 
 
-def _finalize_ocb_frame(df: pd.DataFrame) -> pd.DataFrame:
+DEFAULT_MIN_ABS_MLAT: float = 40.0
+DEFAULT_MAX_ABS_MLAT: float = 90.0
+
+
+def _finalize_ocb_frame(
+    df: pd.DataFrame,
+    min_abs_mlat: float = DEFAULT_MIN_ABS_MLAT,
+    max_abs_mlat: float = DEFAULT_MAX_ABS_MLAT,
+) -> pd.DataFrame:
     out = df.dropna(subset=["datetime", "ocb_mlat", "ocb_mlt"]).copy()
-    out = out[(out["ocb_mlat"].abs() >= 30) & (out["ocb_mlat"].abs() <= 90)].copy()
+    abs_lat = out["ocb_mlat"].abs()
+    out = out[(abs_lat >= float(min_abs_mlat)) & (abs_lat <= float(max_abs_mlat))].copy()
     out["is_northern_hemisphere"] = (out["ocb_mlat"] > 0).astype(int)
     if out["datetime"].dt.tz is not None:
         out["datetime"] = out["datetime"].dt.tz_localize(None)
     return out.sort_values("datetime").reset_index(drop=True)
 
 
-def load_nightside_ocb(data_dir_1: str | os.PathLike[str], data_dir_2: str | os.PathLike[str]) -> pd.DataFrame:
-    logger.info("Loading nightside OCB data")
+def _parse_nightside_file(file_path: str, has_index_col: bool) -> pd.DataFrame:
+    """Parse a single SSUSI nightside year file into a wide per-timestamp frame.
+
+    Each input row contains up to seven boundary crossings from one pass,
+    anchored on b6 (OCB). Boundaries with index == -1 are missing; we keep
+    the row if b6 is present and promote the remaining b1..b5/b2i columns as
+    auxiliary features.
+    """
+    basename = os.path.basename(file_path)
+    year_str = basename.split("_")[1].split(".")[0]
+    if not year_str.isdigit():
+        return pd.DataFrame()
+    year_start = datetime(int(year_str), 1, 1)
+
+    cols: List[str] = []
+    for i, name in enumerate(SSUSI_BOUNDARY_NAMES, start=1):
+        cols.extend([
+            f"{name}_seconds",
+            f"{name}_geo_lat",
+            f"{name}_geo_long",
+            f"{name}_mag_lat",
+            f"{name}_mag_long",
+            f"{name}_mlt",
+        ])
+        if has_index_col:
+            cols.append(f"{name}_index")
+    if not has_index_col:
+        cols.append("trailing_index")
+
+    df = pd.read_csv(file_path, sep=r"\s+", names=cols, low_memory=False, header=None)
+    if df.empty:
+        return df
+
+    # -1 in the seconds-of-year column means a missing/invalid crossing for that boundary.
+    for name in SSUSI_BOUNDARY_NAMES:
+        sec = f"{name}_seconds"
+        mask = df[sec] < 0
+        for suffix in ("seconds", "geo_lat", "geo_long", "mag_lat", "mag_long", "mlt"):
+            df.loc[mask, f"{name}_{suffix}"] = np.nan
+
+    # Require b6 (OCB) to be present on the row; that becomes the timestamp anchor.
+    df = df.dropna(subset=[f"{OCB_BOUNDARY_NAME}_seconds"]).copy()
+    if df.empty:
+        return df
+
+    df["datetime"] = (
+        pd.Timestamp(year_start) + pd.to_timedelta(df[f"{OCB_BOUNDARY_NAME}_seconds"], unit="s")
+    )
+
+    # Record each auxiliary boundary's time offset relative to b6 (seconds).
+    for name in SSUSI_BOUNDARY_NAMES:
+        df[f"{name}_time_offset_s"] = df[f"{name}_seconds"] - df[f"{OCB_BOUNDARY_NAME}_seconds"]
+
+    # Expose the OCB target columns using the common naming.
+    df["ocb_mlat"] = df[f"{OCB_BOUNDARY_NAME}_mag_lat"]
+    df["ocb_mlt"] = df[f"{OCB_BOUNDARY_NAME}_mlt"]
+
+    keep_cols = ["datetime", "ocb_mlat", "ocb_mlt"]
+    for name in SSUSI_BOUNDARY_NAMES:
+        keep_cols.extend([
+            f"{name}_mag_lat",
+            f"{name}_mlt",
+            f"{name}_geo_lat",
+            f"{name}_geo_long",
+            f"{name}_mag_long",
+            f"{name}_time_offset_s",
+        ])
+    return df[keep_cols]
+
+
+def load_nightside_ocb(
+    data_dir_1: str | os.PathLike[str],
+    data_dir_2: str | os.PathLike[str],
+    min_abs_mlat: float = DEFAULT_MIN_ABS_MLAT,
+    max_abs_mlat: float = DEFAULT_MAX_ABS_MLAT,
+    stats: Optional[Dict[str, int]] = None,
+) -> pd.DataFrame:
+    """Load SSUSI nightside OCB files using standard b1..b6 boundary mapping.
+
+    ``stats`` is an optional mutable dict that the caller can pass in to
+    capture intermediate row counts for the preprocessing report.
+    """
+    logger.info("Loading nightside OCB data (standard SSUSI b1..b6 mapping)")
     all_dfs: List[pd.DataFrame] = []
+    raw_total = 0
     for data_dir, has_index_col in [(data_dir_1, False), (data_dir_2, True)]:
-        if not os.path.exists(data_dir):
+        if not data_dir or not os.path.exists(str(data_dir)):
             continue
-        for file_path in glob.glob(os.path.join(data_dir, "n_*.txt")):
-            year_str = os.path.basename(file_path).split("_")[1].split(".")[0]
-            if not year_str.isdigit():
-                continue
-            year_start = datetime(int(year_str), 1, 1)
-            cols = []
-            for i in range(1, 8):
-                cols.extend([f"date{i}", f"geo_lat{i}", f"geo_long{i}", f"mag_lat{i}", f"mag_long{i}", f"mlt{i}"])
-                if has_index_col:
-                    cols.append(f"index{i}")
-            if not has_index_col:
-                cols.append("trailing_index")
-            df = pd.read_csv(file_path, delim_whitespace=True, names=cols, low_memory=False)
-            long_dfs = []
-            for i in range(1, 8):
-                temp = df[[f"date{i}", f"mag_lat{i}", f"mlt{i}"]].copy()
-                temp.columns = ["seconds_of_year", "ocb_mlat", "ocb_mlt"]
-                temp["datetime"] = year_start + pd.to_timedelta(temp["seconds_of_year"], unit="s")
-                long_dfs.append(temp[["datetime", "ocb_mlat", "ocb_mlt"]])
-            all_dfs.append(pd.concat(long_dfs, ignore_index=True))
+        for file_path in sorted(glob.glob(os.path.join(str(data_dir), "n_*.txt"))):
+            parsed = _parse_nightside_file(file_path, has_index_col=has_index_col)
+            if not parsed.empty:
+                raw_total += len(parsed)
+                all_dfs.append(parsed)
     if not all_dfs:
         raise ValueError("No nightside OCB data loaded.")
-    return _finalize_ocb_frame(pd.concat(all_dfs, ignore_index=True))
+    combined = pd.concat(all_dfs, ignore_index=True)
+    finalized = _finalize_ocb_frame(combined, min_abs_mlat=min_abs_mlat, max_abs_mlat=max_abs_mlat)
+    if stats is not None:
+        stats["nightside_raw_after_b6_anchor"] = int(raw_total)
+        stats["nightside_after_mlat_filter"] = int(len(finalized))
+        stats["nightside_dropped_by_mlat_filter"] = int(raw_total - len(finalized))
+    return finalized
 
 
-def load_dayside_ocb(data_dir: str | os.PathLike[str]) -> pd.DataFrame:
+def load_dayside_ocb(
+    data_dir: str | os.PathLike[str],
+    min_abs_mlat: float = DEFAULT_MIN_ABS_MLAT,
+    max_abs_mlat: float = DEFAULT_MAX_ABS_MLAT,
+    stats: Optional[Dict[str, int]] = None,
+) -> pd.DataFrame:
+    """Load IMAGE-FUV dayside files, keeping EQB/SUB auxiliary boundary columns."""
     logger.info("Loading dayside OCB data from %s", data_dir)
     all_dfs: List[pd.DataFrame] = []
-    if not os.path.exists(data_dir):
+    raw_total = 0
+    if not os.path.exists(str(data_dir)):
         raise ValueError(f"Dayside data directory not found: {data_dir}")
-    for file_path in glob.glob(os.path.join(data_dir, "d_*.txt")):
-        year_str = os.path.basename(file_path).split("_")[1].split(".")[0]
+    for file_path in sorted(glob.glob(os.path.join(str(data_dir), "d_*.txt"))):
+        basename = os.path.basename(file_path)
+        year_str = basename.split("_")[1].split(".")[0]
         if not year_str.isdigit():
             continue
         year_start = datetime(int(year_str), 1, 1)
         df = pd.read_csv(
             file_path,
-            delim_whitespace=True,
+            sep=r"\s+",
             low_memory=False,
+            header=None,
             names=[
-                "EQB_Date", "EQB_glat", "EQB_glon", "EQB_mlat", "EQB_mlon", "EQB_mlt", "sc1",
-                "SUB_Date", "SUB_glat", "SUB_glon", "SUB_mlat", "SUB_mlon", "SUB_mlt", "sc2",
-                "OCB_Date", "OCB_glat", "OCB_glon", "OCB_mlat", "OCB_mlon", "OCB_mlt", "sc3",
+                "EQB_seconds", "EQB_glat", "EQB_glon", "EQB_mlat", "EQB_mlon", "EQB_mlt", "EQB_sc",
+                "SUB_seconds", "SUB_glat", "SUB_glon", "SUB_mlat", "SUB_mlon", "SUB_mlt", "SUB_sc",
+                "OCB_seconds", "OCB_glat", "OCB_glon", "OCB_mlat", "OCB_mlon", "OCB_mlt", "OCB_sc",
             ],
         )
-        for column in ("EQB_Date", "SUB_Date", "OCB_Date"):
-            df[column] = pd.to_timedelta(df[column], unit="s") + pd.Timestamp(year_start)
-        df = df.rename(columns={"OCB_Date": "datetime", "OCB_mlat": "ocb_mlat", "OCB_mlt": "ocb_mlt"})
-        cols_to_drop = [c for c in df.columns if c.startswith(("EQB_", "SUB_", "sc", "OCB_g", "OCB_mlo"))]
-        df = df.drop(columns=cols_to_drop, errors="ignore")
-        all_dfs.append(df)
+        if df.empty:
+            continue
+        for prefix in ("EQB", "SUB", "OCB"):
+            mask = df[f"{prefix}_seconds"] < 0
+            for suffix in ("seconds", "glat", "glon", "mlat", "mlon", "mlt"):
+                df.loc[mask, f"{prefix}_{suffix}"] = np.nan
+        df = df.dropna(subset=["OCB_seconds"]).copy()
+        if df.empty:
+            continue
+        df["datetime"] = pd.Timestamp(year_start) + pd.to_timedelta(df["OCB_seconds"], unit="s")
+        df["ocb_mlat"] = df["OCB_mlat"]
+        df["ocb_mlt"] = df["OCB_mlt"]
+        for prefix in ("EQB", "SUB"):
+            df[f"{prefix}_time_offset_s"] = df[f"{prefix}_seconds"] - df["OCB_seconds"]
+        keep = [
+            "datetime", "ocb_mlat", "ocb_mlt",
+            "EQB_mlat", "EQB_mlt", "EQB_time_offset_s",
+            "SUB_mlat", "SUB_mlt", "SUB_time_offset_s",
+        ]
+        sub_df = df[keep]
+        raw_total += len(sub_df)
+        all_dfs.append(sub_df)
     if not all_dfs:
         raise ValueError("No dayside OCB data loaded.")
-    return _finalize_ocb_frame(pd.concat(all_dfs, ignore_index=True))
+    finalized = _finalize_ocb_frame(
+        pd.concat(all_dfs, ignore_index=True),
+        min_abs_mlat=min_abs_mlat,
+        max_abs_mlat=max_abs_mlat,
+    )
+    if stats is not None:
+        stats["dayside_raw_after_ocb_anchor"] = int(raw_total)
+        stats["dayside_after_mlat_filter"] = int(len(finalized))
+        stats["dayside_dropped_by_mlat_filter"] = int(raw_total - len(finalized))
+    return finalized

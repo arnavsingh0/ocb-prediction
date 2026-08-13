@@ -1,0 +1,338 @@
+{
+  "dayside_north": {
+    "binary": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 5,
+        "max_depth": 20
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 6,
+        "learning_rate": 0.1
+      }
+    },
+    "4-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 5,
+        "max_depth": 20
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    },
+    "10-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    }
+  },
+  "dayside_south": {
+    "binary": {
+      "LogisticRegression": {
+        "C": 0.1
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    },
+    "4-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    },
+    "10-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    }
+  },
+  "global_north": {
+    "binary": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 100,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    },
+    "4-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    },
+    "10-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    }
+  },
+  "global_south": {
+    "binary": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 5,
+        "max_depth": 20
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.1
+      }
+    },
+    "4-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 5,
+        "max_depth": 20
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    },
+    "10-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 5,
+        "max_depth": 20
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 100,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    }
+  },
+  "nightside_north": {
+    "binary": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.1
+      }
+    },
+    "4-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    },
+    "10-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 3,
+        "max_depth": 10
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    }
+  },
+  "nightside_south": {
+    "binary": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 5,
+        "max_depth": 20
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.1
+      }
+    },
+    "4-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 5,
+        "max_depth": 20
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.1
+      }
+    },
+    "10-bin": {
+      "LogisticRegression": {
+        "C": 0.01
+      },
+      "RandomForest": {
+        "n_estimators": 200,
+        "min_samples_leaf": 5,
+        "max_depth": 20
+      },
+      "DecisionTree": {
+        "max_depth": 8
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.05
+      }
+    }
+  }
+}

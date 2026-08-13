@@ -1,0 +1,86 @@
+# OCB Prediction — "fast" experiment configuration
+# Shrinks grids, bootstrap, and CV so large sectors (nightside_south, global_south)
+# finish well inside the SLURM wall-clock. Used by slurm/train_fast.sbatch.
+
+random_seed: 42
+
+split_config:
+  train_start: "1983-01-01"
+  train_end: "2004-12-31 23:59:59"
+  val_start: "2005-01-01"
+  val_end: "2007-12-31 23:59:59"
+  test_start: "2008-01-01"
+  test_end: "2012-12-31 23:59:59"
+  gap_hours: 1
+  cv_splits: 3
+
+data_processing:
+  propagation_lag_minutes: 30
+  lag_minutes: [5, 10, 15, 20, 25, 30, 45, 60, 90, 120]
+  lag_features:
+    - Newell_Coupling
+    - 5-M_AE_nT
+    - SYM/H_INDEX_nT
+    - BZ__GSM_nT
+    - FLOW_PRESSURE_nPa
+
+preprocessing:
+  min_abs_mlat: 40
+  max_abs_mlat: 90
+
+search:
+  ridge_alphas: [0.01, 0.1, 1.0]
+  lasso_alphas: [0.01, 0.1, 1.0]
+  logreg_C: [0.1, 1.0, 10.0]
+  rf_n_estimators: [100]
+  rf_max_depth: [15]
+  rf_min_samples_leaf: [5]
+  dt_max_depth: [12]
+  xgb_n_estimators: [150]
+  xgb_learning_rate: [0.1]
+  xgb_max_depth: [5]
+  xgb_n_iter: 3
+
+training:
+  enable_search_models: true
+  enable_mlp_scikit: false
+  enable_keras_huber: false
+  keras_huber_allow_cpu: false
+  keras_huber_epochs: 40
+  keras_huber_batch_size: 1024
+  mlp_scikit_max_iter: 500
+
+bootstrap:
+  enabled: true
+  n_resamples: 200
+
+activity:
+  storm_buckets:
+    quiet: [0, 20]
+    moderate: [20, 50]
+    strong: [50, 10000]
+
+ar_ocb:
+  lag_minutes: [5, 15, 30, 60, 120]
+  gap_minutes: 60
+  min_samples_per_sector: 500
+
+b2i_prior:
+  lag_minutes: [5, 15, 30, 60, 120]
+  gap_minutes: 60
+
+quantile:
+  quantiles: [0.1, 0.5, 0.9]
+  n_estimators: 150
+  max_depth: 5
+  learning_rate: 0.1
+
+polar_plot:
+  mlt_step_hours: 0.25
+  geographic_uts: ["ut_average"]
+  geographic_approaches: [global, stitched]
+  reference_mlat: 73.0
+  storm_severities: [quiet, moderate, strong]
+
+lag_study:
+  lag_minutes: [0, 15, 30, 60, 120]

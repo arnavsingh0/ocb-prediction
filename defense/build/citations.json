@@ -1,0 +1,120 @@
+{
+  "S01_cold_open": [],
+  "S02_stakes": [
+    "Pulkkinen et al. 2017"
+  ],
+  "S03_magnetosphere": [
+    "Kivelson & Russell 1995",
+    "Parker 1958"
+  ],
+  "S04_dungey": [
+    "Dungey 1961"
+  ],
+  "S05_ocb_definition": [
+    "Sotirelis & Newell 2000",
+    "Chisham et al. 2008"
+  ],
+  "S06_why_predict": [
+    "Cowley & Lockwood 1992",
+    "Milan et al. 2003",
+    "Lockwood & McWilliams 2021",
+    "Milan 2015"
+  ],
+  "S07_measurement": [
+    "Sotirelis & Newell 2000",
+    "Greenwald et al. 1995",
+    "Mende et al. 2003",
+    "Anderson et al. 2014",
+    "Chisham et al. 2022"
+  ],
+  "S08_dmsp": [
+    "Redmon et al. 2017",
+    "NOAA NCEI 2017",
+    "Hardy et al. 1985"
+  ],
+  "S09_data_biases": [
+    "Longden et al. 2014"
+  ],
+  "S10_eight_sectors": [],
+  "S11_omni_drivers": [
+    "King & Papitashvili 2020",
+    "Newell et al. 2007",
+    "Akasofu 1981"
+  ],
+  "S12_features": [
+    "Newell et al. 2007",
+    "Shepherd 2014"
+  ],
+  "S13_3b1b_nn": [],
+  "S14_poll": [],
+  "S15_three_paradigms": [
+    "Chen & Guestrin 2016",
+    "Breiman 2001",
+    "Tibshirani 1996",
+    "Vovk et al. 2005"
+  ],
+  "S16_xgboost_quantile": [
+    "Chen & Guestrin 2016",
+    "Pedregosa et al. 2011"
+  ],
+  "S17_conformal": [
+    "Vovk et al. 2005",
+    "Lei et al. 2018"
+  ],
+  "S18_piml_residual": [
+    "Raissi et al. 2019",
+    "Willard et al. 2022",
+    "Cowley & Lockwood 1992"
+  ],
+  "S19_headline": [],
+  "S20_residuals": [],
+  "S21_classification": [
+    "Boakes et al. 2008"
+  ],
+  "S22_shap": [
+    "Lundberg & Lee 2017"
+  ],
+  "S23_global_maps": [
+    "Shepherd 2014"
+  ],
+  "S24_storm": [
+    "Tulegenov et al. 2023",
+    "Gruet et al. 2018"
+  ],
+  "S25_dayside_nightside": [
+    "Milan et al. 2007",
+    "Longden et al. 2014",
+    "Baker et al. 1996"
+  ],
+  "S26_3b1b_grad": [],
+  "S27_demo": [],
+  "S28_limitations": [
+    "Camporeale 2019",
+    "Sotirelis et al. 2017"
+  ],
+  "S29_implications": [
+    "Pulkkinen et al. 2017",
+    "Coughlan et al. 2025",
+    "Feng et al. 2025"
+  ],
+  "S30_conclusion": [],
+  "S31_acknowledgements": [],
+  "S32_credits": [],
+  "R1_hyperparameters": [
+    "Chen & Guestrin 2016",
+    "Kingma & Ba 2015"
+  ],
+  "R2_variants": [
+    "Wolpert 1992"
+  ],
+  "R3_overfit": [
+    "Chen & Guestrin 2016"
+  ],
+  "R4_per_sector": [],
+  "R5_reconciliation": [
+    "Boakes et al. 2008",
+    "Ding et al. 2017",
+    "Tian et al. 2020"
+  ],
+  "R6_easter_egg": []
+}
