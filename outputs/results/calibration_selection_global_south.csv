@@ -1,0 +1,2 @@
+sector,chosen_method,sigmoid_brier_val,isotonic_brier_val
+global_south,isotonic,0.19579536055314525,0.19359010401244922

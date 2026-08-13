@@ -1,0 +1,26 @@
+{
+  "sector": "dayside_south",
+  "quantiles": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "metrics": {
+    "RMSE": 3.36410088775742,
+    "MAE": 2.2880030929560107,
+    "R2": 0.2516278240856119,
+    "SkillScore": 0.3397775321618245,
+    "pinball_q10": 0.517755621461136,
+    "pinball_q50": 1.1440015464780053,
+    "pinball_q90": 0.579180001472028,
+    "coverage_p10_p90": 0.7288173852373233,
+    "interval_width_mean": 5.933919906616211,
+    "conformal_epsilon": 0.37575164794921534,
+    "coverage_raw_test": 0.7288173852373233,
+    "coverage_cal_test": 0.7857831770331001,
+    "coverage_nominal": 0.8
+  },
+  "n_train": 113179,
+  "n_val": 37446,
+  "n_test": 48731
+}

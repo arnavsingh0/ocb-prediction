@@ -1,0 +1,26 @@
+{
+  "sector": "global_north",
+  "quantiles": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "metrics": {
+    "RMSE": 3.585979476944648,
+    "MAE": 2.51288448948875,
+    "R2": 0.2793219051125032,
+    "SkillScore": 0.37920062856893677,
+    "pinball_q10": 0.6746106812094935,
+    "pinball_q50": 1.256442244744375,
+    "pinball_q90": 0.6092617480629956,
+    "coverage_p10_p90": 0.7639222903030176,
+    "interval_width_mean": 7.5856499671936035,
+    "conformal_epsilon": 0.2286340332031216,
+    "coverage_raw_test": 0.7639222903030176,
+    "coverage_cal_test": 0.790470315146699,
+    "coverage_nominal": 0.8
+  },
+  "n_train": 239337,
+  "n_val": 75568,
+  "n_test": 95638
+}

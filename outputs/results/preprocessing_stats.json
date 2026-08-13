@@ -1,0 +1,71 @@
+{
+  "config": {
+    "propagation_lag_minutes": 30,
+    "min_abs_mlat": 40.0,
+    "max_abs_mlat": 90.0
+  },
+  "raw": {
+    "nightside_raw_after_b6_anchor": 646955,
+    "dayside_raw_after_ocb_anchor": 567277
+  },
+  "after_loader_filter": {
+    "nightside_after_mlat_filter": 646150,
+    "dayside_after_mlat_filter": 566982
+  },
+  "after_omni_merge": {
+    "nightside_after_omni_merge": 478475,
+    "dayside_after_omni_merge": 432431
+  },
+  "per_sector": {
+    "dayside_north": {
+      "final": 233075
+    },
+    "dayside_south": {
+      "final": 199356
+    },
+    "nightside_north": {
+      "final": 177468
+    },
+    "nightside_south": {
+      "final": 301007
+    },
+    "global_north": {
+      "final": 410543
+    },
+    "global_south": {
+      "final": 500363
+    }
+  },
+  "splits": {
+    "dayside_north": {
+      "train": 125774,
+      "val": 46686,
+      "test": 60615
+    },
+    "dayside_south": {
+      "train": 113179,
+      "val": 37446,
+      "test": 48731
+    },
+    "nightside_north": {
+      "train": 113563,
+      "val": 28882,
+      "test": 35023
+    },
+    "nightside_south": {
+      "train": 175881,
+      "val": 52892,
+      "test": 72234
+    },
+    "global_north": {
+      "train": 239337,
+      "val": 75568,
+      "test": 95638
+    },
+    "global_south": {
+      "train": 289060,
+      "val": 90338,
+      "test": 120965
+    }
+  }
+}

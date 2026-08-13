@@ -1,42 +1,37 @@
 #!/usr/bin/env bash
-# Shared environment setup for Dartmouth Discovery HPC.
-# Source this from all SLURM batch scripts.
+# Shared environment setup for SLURM jobs.
+# On Dartmouth Discovery this sources the site conda. Anywhere else, activate
+# your own env (venv or conda) before submitting, or set OCB_CONDA_ENV.
 
-module purge
+DISCOVERY_CONDA="/optnfs/common/miniconda3/etc/profile.d/conda.sh"
 
-# Pip PyTorch/TensorFlow wheels bundle their own CUDA userland. Loading the cluster
-# `cuda/*` module first can prepend mismatched libcudart to LD_LIBRARY_PATH and trigger
-# PyTorch "Error 302: Error loading CUDA libraries" on GPU nodes while Slurm still
-# allocated a GPU. Enable only if you intentionally use a stack built against this module:
-#   export OCB_LOAD_CUDA_MODULE=1
-if [[ "${OCB_LOAD_CUDA_MODULE:-0}" == "1" ]]; then
-  module load cuda/12.3
+if [[ -f "${DISCOVERY_CONDA}" ]]; then
+  if command -v module >/dev/null 2>&1; then
+    module purge
+    # Pip GPU wheels bundle their own CUDA. Loading cuda/* here can break them.
+    #   export OCB_LOAD_CUDA_MODULE=1
+    if [[ "${OCB_LOAD_CUDA_MODULE:-0}" == "1" ]]; then
+      module load cuda/12.3
+    fi
+  fi
+  # shellcheck source=/dev/null
+  source "${DISCOVERY_CONDA}"
+  conda activate "${OCB_CONDA_ENV:-ocb}"
+elif command -v conda >/dev/null 2>&1; then
+  # conda.sh is already initialized in some login shells
+  conda activate "${OCB_CONDA_ENV:-ocb}" 2>/dev/null || true
 fi
 
-# Do not `module load python/anaconda3` here: it prepends anaconda3 to PATH and prevents
-# `conda activate ocb` from switching the job's Python interpreter.
-
-# conda is shell functions; required in non-interactive batch jobs (see RCD conda-python docs)
-source /optnfs/common/miniconda3/etc/profile.d/conda.sh
-
-# Activate conda environment (create with: conda create -n ocb python=3.11 -y && pip install -e ".[dev]")
-conda activate ocb
-
-# Ensure the package is importable (PYTHONPATH may be unset under `set -u`)
 export PYTHONPATH="${SLURM_SUBMIT_DIR:-.}${PYTHONPATH:+:${PYTHONPATH}}"
-
-# GPU visibility (set per-job via SLURM --gres)
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
-
-# sklearn/xgboost use n_jobs=-1; cap BLAS threads to avoid CPU oversubscription on the node
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
 export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
 export MKL_NUM_THREADS="${MKL_NUM_THREADS:-1}"
 export NUMEXPR_MAX_THREADS="${NUMEXPR_MAX_THREADS:-1}"
 
 echo "=== Environment ==="
-echo "Node:       $(hostname)"
-echo "Python:     $(which python)"
-echo "CUDA_VIS:   ${CUDA_VISIBLE_DEVICES}"
-echo "Working dir: ${SLURM_SUBMIT_DIR}"
+echo "Node:        $(hostname)"
+echo "Python:      $(command -v python)"
+echo "CUDA_VIS:    ${CUDA_VISIBLE_DEVICES}"
+echo "Working dir: ${SLURM_SUBMIT_DIR:-.}"
 echo "==================="

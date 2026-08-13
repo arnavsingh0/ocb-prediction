@@ -71,9 +71,9 @@ plots-all: plots plots-extra plots-piml  ## Build every thesis figure end-to-end
 
 all: data train evaluate lag compile plots-all  ## Run full pipeline end-to-end
 
-clean:  ## Remove all generated outputs
-	rm -rf outputs/models/* outputs/results/* outputs/figures/*
-	rm -rf data/processed/*
+clean:  ## Remove processed data, trained models, and prediction dumps
+	rm -rf outputs/models/* data/processed/*
+	rm -f outputs/results/*predictions*
 
 lint:  ## Run linters
 	ruff check ocb/ scripts/ tests/

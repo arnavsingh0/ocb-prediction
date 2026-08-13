@@ -1,0 +1,2 @@
+sector,threshold_deg,n_below,n_above,fraction_above,n_train,n_test
+global_south,75.69,53424,67541,0.5583515893026909,289060,120965

@@ -1,0 +1,2 @@
+sector,threshold_deg,n_below,n_above,fraction_above,n_train,n_test
+nightside_north,75.65,12236,22787,0.6506295862718785,113563,35023

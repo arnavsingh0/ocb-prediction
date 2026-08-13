@@ -1,0 +1,2 @@
+sector,chosen_method,sigmoid_brier_val,isotonic_brier_val
+dayside_north,isotonic,0.16431062944360808,0.16407015875524958

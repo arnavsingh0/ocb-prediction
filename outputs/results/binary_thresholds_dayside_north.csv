@@ -1,0 +1,2 @@
+sector,threshold_deg,n_below,n_above,fraction_above,n_train,n_test
+dayside_north,77.15,18725,41890,0.6910830652478759,125774,60615

@@ -1,0 +1,26 @@
+{
+  "sector": "nightside_north",
+  "quantiles": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "metrics": {
+    "RMSE": 4.827665206827993,
+    "MAE": 3.407097003020643,
+    "R2": 0.1251846167316477,
+    "SkillScore": 0.19357680846297043,
+    "pinball_q10": 0.8061204045797318,
+    "pinball_q50": 1.7035485015103216,
+    "pinball_q90": 0.9262029831603127,
+    "coverage_p10_p90": 0.7319475773063415,
+    "interval_width_mean": 9.021410942077637,
+    "conformal_epsilon": 0.8497940063476506,
+    "coverage_raw_test": 0.7319475773063415,
+    "coverage_cal_test": 0.8086400365474117,
+    "coverage_nominal": 0.8
+  },
+  "n_train": 113563,
+  "n_val": 28882,
+  "n_test": 35023
+}

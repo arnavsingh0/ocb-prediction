@@ -1,0 +1,7 @@
+task,model,sector,metric,mean,ci_lower,ci_upper
+regression,Persistence,nightside_south,RMSE,6.370333404852494,6.291651013550685,6.451812553795613
+regression,Persistence,nightside_south,MAE,4.010807077276629,3.9745138508181745,4.047786589417726
+regression,Climatology,nightside_south,RMSE,5.403466224173215,5.34642620541957,5.462288300513945
+regression,Climatology,nightside_south,MAE,3.9339321196513657,3.9067075642880953,3.961917243217881
+regression,Residual-XGB,nightside_south,RMSE,4.705735432454251,4.635622845640493,4.776716682529919
+regression,Residual-XGB,nightside_south,MAE,2.966744588834895,2.9408327507354852,2.996153830235285

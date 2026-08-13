@@ -1,0 +1,2 @@
+sector,chosen_method,sigmoid_brier_val,isotonic_brier_val
+nightside_south,sigmoid,0.20865565877405004,0.208798019870012

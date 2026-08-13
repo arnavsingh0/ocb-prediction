@@ -18,18 +18,29 @@ The open-closed boundary (OCB) separates regions of open and closed magnetic fie
 
 ## Quick Start
 
+The OMNI CSV is stored with [Git LFS](https://git-lfs.com/). Install it once, then clone:
+
 ```bash
-# Clone and install
+git lfs install
 git clone https://github.com/arnavsingh0/ocb-prediction.git
 cd ocb-prediction
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-
-# Run full pipeline locally
-make all
-
-# Or run on Dartmouth Discovery HPC (~3 hours with GPU)
-bash slurm/submit_all.sh
+pytest tests/ -v
 ```
+
+Raw OCB/OMNI files are already in `data/raw/`. Summary tables live in `outputs/results/`, and the thesis figures in `outputs/figures/thesis/`. That is enough to read the numbers, compile `thesis.tex`, and start a paper draft without retraining.
+
+To regenerate processed splits (~5 min) or retrain models (hours; GPU recommended):
+
+```bash
+make data          # data/processed/
+make train-fast    # Ridge / Lasso / RF / XGBoost
+make compile
+```
+
+`slurm/` is a Dartmouth Discovery example. On any other machine or cluster, use `make` (or the `python -m scripts.*` entry points) after activating your own environment.
 
 ## Repository Structure
 
@@ -49,13 +60,15 @@ ocb-prediction/
 ├── slurm/                  # Dartmouth Discovery HPC job scripts
 ├── configs/                # Experiment configuration (YAML)
 ├── tests/                  # Unit tests (pytest)
-├── data/raw/               # Raw input data (OMNI, OCB text files)
-└── outputs/                # Generated artifacts (gitignored)
+├── data/raw/               # OMNI + OCB crossing files (in git; OMNI via LFS)
+└── outputs/
+    ├── results/            # Published tables (prediction CSVs omitted)
+    └── figures/thesis/     # Thesis figures
 ```
 
 ## Data
 
-Place raw data files in `data/raw/`:
+Shipped in `data/raw/` (OMNI via Git LFS; run `git lfs pull` if the CSV is a tiny pointer file):
 
 | File | Description | Source |
 |------|-------------|--------|
@@ -63,6 +76,10 @@ Place raw data files in `data/raw/`:
 | `nightside/n_YYYY.txt` | Nightside OCB locations by year | DMSP SSUSI |
 | `nightside2/n_YYYY.txt` | Additional nightside OCB (7-col format) | DMSP SSUSI |
 | `dayside/d_YYYY.txt` | Dayside OCB locations by year | IMAGE FUV |
+
+Processed train/val/test splits and the ~11 GB trained-model directory are **not** in git. Rebuild splits with `make data`. Retrain with `make train-fast` or `make train`.
+
+Headline metrics, bootstrap intervals, SHAP tables, and hyperparameter JSONs **are** in `outputs/results/` (prediction dumps are omitted). Thesis PDFs/PNGs are in `outputs/figures/thesis/`.
 
 ## Pipeline Stages
 
@@ -98,18 +115,11 @@ Place raw data files in `data/raw/`:
 
 4. **GPU acceleration**: XGBoost uses `tree_method='gpu_hist'` and Keras auto-detects GPU when `--gpu` flag is passed.
 
-## HPC Usage (Dartmouth Discovery)
+## HPC (optional)
 
-```bash
-# One-command submission
-bash slurm/submit_all.sh
+`slurm/submit_all.sh` was written for Dartmouth Discovery (`gpuq` / `gpu_preempt`, site conda at `/optnfs/...`). `slurm/environment.sh` still uses that path when it exists, and otherwise expects an already-activated `ocb` env (override with `OCB_CONDA_ENV`).
 
-# This submits:
-#   1. Preprocessing (1 job, CPU)
-#   2. Regression training (6 parallel GPU jobs, one per dataset)
-#   3. Classification training (6 parallel GPU jobs)
-#   4. Evaluation (1 job, after training completes)
-```
+On a different cluster, copy the `.sbatch` files and change partition names, or just run the Makefile targets in a GPU session.
 
 ## Tests
 
